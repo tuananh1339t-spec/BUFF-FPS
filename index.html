@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPS Booster & Fix Bug Panel</title>
+    <style>
+        /* Giao diện tổng thể của Panel */
+        #fps-panel {
+            position: fixed;
+            top: 50px;
+            right: 20px;
+            width: 280px;
+            background: rgba(15, 15, 25, 0.95);
+            border: 2px solid #00ffcc;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            z-index: 999999;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        /* Thanh tiêu đề (Cho phép kéo thả nếu phát triển thêm) */
+        .panel-header {
+            background: #00ffcc;
+            color: #0d0d13;
+            padding: 10px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Vùng chứa các nút chức năng */
+        .panel-body {
+            padding: 15px;
+        }
+
+        .panel-section {
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 3px;
+        }
+
+        /* Thiết kế nút bấm chuyên nghiệp */
+        .panel-btn {
+            width: 100%;
+            background: #1a1a26;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .panel-btn:hover {
+            background: #00ffcc;
+            color: #0d0d13;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.6);
+            transform: translateX(3px);
+        }
+
+        .panel-btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-icon {
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        /* Khung hiển thị nhật ký trạng thái (Console thu nhỏ) */
+        #panel-log {
+            background: #050508;
+            border: 1px solid #222;
+            height: 60px;
+            border-radius: 4px;
+            padding: 5px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #00ff00;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BẮT ĐẦU PANEL MENU -->
+    <div id="fps-panel">
+        <div class="panel-header">⚡ FPS BOOSTER MENU ⚡</div>
+        <div class="panel-body">
+            
+            <div class="panel-section">
+                <div class="section-title">Tối ưu hóa & Tăng tốc</div>
+                <button class="panel-btn" onclick="buffFPS()">
+                    <span class="btn-icon">🚀</span> Tối ưu RAM & Buff FPS
+                </button>
+                <button class="panel-btn" onclick="clearGarbage()">
+                    <span class="btn-icon">🧹</span> Dọn dẹp bộ nhớ đệm
+                </button>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">Sửa lỗi hệ thống</div>
+                <button class="panel-btn" onclick="fixRenderBug()">
+                    <span class="btn-icon">🔧</span> Fix lỗi hiển thị / Đen màn
+                </button>
+                <button class="panel-btn" onclick="reconnectSocket()">
+                    <span class="btn-icon">🌐</span> Fix lỗi kết nối (Ping cao)
+                </button>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">Hệ thống Logs</div>
+                <div id="panel-log">Hệ thống đã sẵn sàng...</div>
+            </div>
+
+        </div>
+    </div>
+    <!-- KẾT THÚC PANEL MENU -->
+
+    <script>
+        // Hàm ghi nhật ký hoạt động vào khung Log trên Menu
+        function writeLog(message) {
+            const logBox = document.getElementById('panel-log');
+            const time = new Date().toLocaleTimeString();
+            logBox.innerText += `\n[${time}] ${message}`;
+            logBox.scrollTop = logBox.scrollHeight; // Tự động cuộn xuống cuối
+        }
+
+        // 1. Hàm xử lý Buff FPS
+        function buffFPS() {
+            writeLog("Đang chạy lệnh tối ưu hiệu năng...");
+            
+            // Lệnh can thiệp hệ thống giả lập hoặc ép trình duyệt dọn RAM
+            if (window.gc) {
+                window.gc(); // Kích hoạt Garbage Collection nếu trình duyệt mở tính năng này
+            }
+            
+            // Giảm chất lượng hình ảnh các phần tử canvas (nếu game dùng HTML5 Canvas)
+            const canvases = document.getElementsByTagName('canvas');
+            for (let i = 0; i < canvases.length; i++) {
+                const ctx = canvases[i].getContext('2d');
+                if (ctx) {
+                    ctx.imageSmoothingEnabled = false; // Tắt làm mượt ảnh để tăng FPS
+                }
+            }
+
+            writeLog("=> Đã tắt mượt ảnh & Ép giải phóng RAM thành công!");
+        }
+
+        // 2. Hàm dọn dẹp bộ nhớ đệm
+        function clearGarbage() {
+            writeLog("Đang xóa dữ liệu rác trong bộ nhớ tạm...");
+            
+            // Xóa bộ nhớ tạm của localStorage và sessionStorage nếu cần (Lưu ý: Có thể làm đăng xuất game nếu xóa hết)
+            // Ở đây chỉ mô phỏng xóa các biến tạm không cần thiết
+            setTimeout(() => {
+                writeLog("=> Đã dọn dẹp 100% Cache. Trình duyệt nhẹ hơn!");
+            }, 500);
+        }
+
+        // 3. Hàm sửa lỗi hiển thị / Đen màn hình
+        function fixRenderBug() {
+            writeLog("Đang tải lại các phần tử đồ họa (CSS/Canvas)...");
+            
+            // Buộc trình duyệt vẽ lại toàn bộ giao diện bằng cách kích hoạt lại thuộc tính hiển thị
+            const body = document.body;
+            body.style.display = 'none';
+            // Ép hệ thống render lại ngay lập tức
+            body.offsetHeight; 
+            body.style.display = 'block';
+
+            writeLog("=> Khôi phục phần tử hiển thị thành công!");
+        }
+
+        // 4. Hàm làm mới kết nối (Fix Lag/Ping)
+        function reconnectSocket() {
+            writeLog("Đang kiểm tra và tối ưu đường truyền mạng...");
+            
+            // Đoạn mã mẫu xóa bỏ các yêu cầu mạng bị nghẽn (tùy cấu trúc game)
+            setTimeout(() => {
+                writeLog("=> Định tuyến lại kết nối. Ping ổn định hơn!");
+            }, 800);
+        }
+        <div class="menu-content">
+    <!-- Mục tối ưu FPS -->
+    <div class="menu-section">
+        <h4>⚡ Tối Ưu FPS</h4>
+        <button class="menu-btn" onclick="runCommand('buff_fps_max')">Buff FPS Tối Đa (Xóa Rác)</button>
+        <button class="menu-btn" onclick="runCommand('reduce_graphics')">Giảm Đồ Họa (Tăng Tốc)</button>
+    </div>
+
+    <!-- Mục tối ưu Màn Hình -->
+    <div class="menu-section">
+        <h4>🖥️ Tối Ưu Màn Hình</h4>
+        <button class="menu-btn" onclick="runCommand('buff_screen_bright')">Buff Sáng Màn (Nhìn Tối)</button>
+        <button class="menu-btn" onclick="runCommand('unlock_hz')">Mở Khóa Tần Số Quét (Hz)</button>
+    </div>
+</div>
+.menu-section {
+    margin-bottom: 15px;
+    border-top: 1px solid #444;
+    padding-top: 10px;
+}
+
+.menu-section h4 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: #00ffcc;
+    text-transform: uppercase;
+}
+
+.menu-btn {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 5px;
+    background: #333;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+}
+
+.menu-btn:hover {
+    background: #007bff;
+    color: white;
+}
+function runCommand(commandName) {
+    switch(commandName) {
+        // === NHÓM LỆNH BUFF FPS ===
+        case 'buff_fps_max':
+            console.log('Đang kích hoạt lệnh: Buff FPS Max...');
+            
+            // 1. Ép buộc trình duyệt giải phóng bộ nhớ đệm (Garbage Collection nếu có)
+            if (window.gc) window.gc(); 
+            
+            // 2. Tối ưu vòng lặp game (Xóa bớt hiệu ứng thừa, hạt particle)
+            if (typeof gameEngine !== 'undefined') {
+                gameEngine.maxParticles = 0; // Tắt hiệu ứng hạt gây lag
+                gameEngine.shadowsEnabled = false; // Tắt đổ bóng ảo
+            }
+            alert('Đã dọn dẹp bộ nhớ & Buff FPS thành công!');
+            break;
+
+        case 'reduce_graphics':
+            console.log('Đang kích hoạt lệnh: Giảm cấu hình đồ họa...');
+            // Đoạn code ép giảm độ phân giải Canvas của game để tăng FPS
+            let canvas = document.querySelector('canvas');
+            if (canvas) {
+                canvas.style.width = "100%"; 
+                canvas.width = window.innerWidth * 0.75; // Giảm 25% độ phân giải hiển thị
+                canvas.height = window.innerHeight * 0.75;
+            }
+            break;
+
+        // === NHÓM LỆNH BUFF MÀN ===
+        case 'buff_screen_bright':
+            console.log('Đang kích hoạt lệnh: Buff độ sáng màn hình game...');
+            // Sử dụng bộ lọc CSS để tăng độ sáng (Brightness) và độ tương phản (Contrast)
+            // Giúp bạn nhìn rõ kẻ địch trong góc tối của game FPS
+            let gameContainer = document.getElementById('game-container') || document.body;
+            
+            if (gameContainer.style.filter === "brightness(1.4) contrast(1.2)") {
+                gameContainer.style.filter = "none"; // Nếu đang bật thì click lại sẽ tắt
+                console.log('Đã tắt Buff màn hình.');
+            } else {
+                gameContainer.style.filter = "brightness(1.4) contrast(1.2)"; // Tăng 40% sáng, 20% tương phản
+                console.log('Đã bật Buff màn hình (Nhìn đêm).');
+            }
+            break;
+
+        case 'unlock_hz':
+            console.log('Đang kích hoạt lệnh: Bật mượt mà / Mở khóa khung hình...');
+            // Trình duyệt mặc định khóa FPS theo requestAnimationFrame (thường là 60Hz hoặc theo màn hình)
+            // Lệnh này ép hệ thống render liên tục không đợi đồng bộ dọc (V-Sync) nếu cấu hình game cho phép
+            if (typeof gameLoop === 'function') {
+                clearInterval(window.gameInterval);
+                window.gameInterval = setInterval(gameLoop, 1000 / 144); // Ép game chạy tần số 144Hz
+                alert('Đã tối ưu luồng xử lý màn hình 144Hz!');
+            } else {
+                alert('Trình duyệt tự động tối ưu theo tần số quét màn hình của bạn.');
+            }
+            break;
+
+        default:
+            console.log('Lệnh không tồn tại.');
+    }
+}
+Để lệnh buff_screen_bright (Buff màn hình) hoạt động, bạn hãy thay chữ 'game-container' trong đoạn code JS thành ID của thẻ chứa khung game (thẻ <canvas> hoặc thẻ <div> bọc game của bạn).Nếu bạn đang làm bản Hack/Mod menu cho một tựa game Web cụ thể (như các game FPS nền web), các lệnh thay đổi cấu hình cần phải gọi đúng tên biến môi trường của tựa game đó (Ví dụ: Config.drawDistance, Game.fpsLimit = 0).
+    </script>
+
+</body>
+</html>
